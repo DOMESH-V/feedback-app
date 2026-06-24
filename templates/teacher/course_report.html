@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Course Report — EduFeedback{% endblock %}
+{% block extra_head %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <a href="{{ url_for('teacher_dashboard') }}" class="back-link">← Back to Dashboard</a>
+        <h1 class="page-title">{{ course.name }}</h1>
+        <p class="page-sub">Student feedback report</p>
+    </div>
+    {% if overall %}
+    <div class="header-stats">
+        <div class="stat-pill stat-large">
+            <span class="stat-num">{{ overall.overall_avg or '—' }}</span>
+            <span class="stat-label">Overall Avg</span>
+        </div>
+        <div class="stat-pill">
+            <span class="stat-num">{{ overall.total_students or 0 }}</span>
+            <span class="stat-label">Responses</span>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% if overall and overall.total_students %}
+<div class="report-grid">
+    <!-- Chart -->
+    <div class="report-chart-card">
+        <h3 class="card-title">Category Ratings</h3>
+        <div class="chart-wrap">
+            <canvas id="catChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Breakdown table -->
+    <div class="report-table-card">
+        <h3 class="card-title">Detailed Breakdown</h3>
+        <div class="breakdown-list">
+            {% for cat in categories %}
+            <div class="breakdown-row">
+                <span class="breakdown-cat">{{ cat.category_name }}</span>
+                <div class="breakdown-bar-wrap">
+                    <div class="breakdown-bar"
+                         style="width: {{ ((cat.avg_rating or 0) / 5 * 100)|int }}%;
+                                background: {{ 'var(--accent)' if (cat.avg_rating or 0) >= 4 else ('var(--warning)' if (cat.avg_rating or 0) >= 3 else 'var(--danger)') }}">
+                    </div>
+                </div>
+                <span class="breakdown-val">{{ cat.avg_rating or '—' }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Comments -->
+{% if comments %}
+<div class="comments-section">
+    <h3 class="section-title">Student Comments <span class="comment-count">{{ comments|length }}</span></h3>
+    <div class="comments-grid">
+        {% for c in comments %}
+        <div class="comment-card">
+            <div class="comment-quote">"</div>
+            <p class="comment-text">{{ c.comment }}</p>
+            <span class="comment-date">{{ c.submitted_at.strftime('%d %b %Y') }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📊</div>
+    <h3>No feedback yet</h3>
+    <p>Students haven't submitted feedback for this course yet.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const catData = {{ categories | tojson }};
+const labels = catData.map(c => c.category_name);
+const values = catData.map(c => parseFloat(c.avg_rating) || 0);
+
+new Chart(document.getElementById('catChart'), {
+    type: 'bar',
+    data: {
+        labels,
+        datasets: [{
+            label: 'Average Rating',
+            data: values,
+            backgroundColor: values.map(v =>
+                v >= 4 ? 'rgba(52, 211, 153, 0.8)' :
+                v >= 3 ? 'rgba(251, 191, 36, 0.8)' : 'rgba(248, 113, 113, 0.8)'
+            ),
+            borderRadius: 8,
+            borderSkipped: false,
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: { min: 0, max: 5, ticks: { stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.05)' } },
+            x: { grid: { display: false } }
+        },
+        plugins: { legend: { display: false } }
+    }
+});
+</script>
+{% endblock %}

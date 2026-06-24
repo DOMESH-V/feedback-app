@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Assign & Enroll — EduFeedback{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Assign & Enroll</h1>
+        <p class="page-sub">Assign teachers to courses and enroll students</p>
+    </div>
+</div>
+
+<div class="assign-grid">
+    <!-- Assign Teacher -->
+    <div class="section-card">
+        <h3 class="card-title">Assign Teacher to Course</h3>
+        <form method="POST" class="assign-form">
+            <input type="hidden" name="action" value="assign_teacher">
+            <div class="form-group">
+                <label>Teacher</label>
+                <select name="teacher_id" required>
+                    <option value="">Select teacher...</option>
+                    {% for t in teachers %}
+                    <option value="{{ t.id }}">{{ t.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Course</label>
+                <select name="course_id" required>
+                    <option value="">Select course...</option>
+                    {% for c in courses %}
+                    <option value="{{ c.id }}">{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn-primary btn-full">Assign Teacher →</button>
+        </form>
+
+        <div class="assignment-list" style="margin-top:1.5rem;">
+            <h4 class="list-title">Current Assignments</h4>
+            {% for a in assignments %}
+            <div class="assign-row">
+                <span class="assign-teacher">{{ a.teacher_name }}</span>
+                <span class="assign-arrow">→</span>
+                <span class="assign-course">{{ a.course_name }}</span>
+            </div>
+            {% else %}
+            <p class="no-data-text">No assignments yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Enroll Student -->
+    <div class="section-card">
+        <h3 class="card-title">Enroll Student in Course</h3>
+        <form method="POST" class="assign-form">
+            <input type="hidden" name="action" value="enroll_student">
+            <div class="form-group">
+                <label>Course</label>
+                <select name="course_id" required>
+                    <option value="">Select course...</option>
+                    {% for c in courses %}
+                    <option value="{{ c.id }}">{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+    <label>Students (select multiple)</label>
+    <div style="max-height:200px; overflow-y:auto; border:1px solid #ddd; padding:8px; border-radius:6px;">
+        {% for s in students %}
+        <label style="display:flex; align-items:center; gap:8px; padding:4px 0; cursor:pointer;">
+            <input type="checkbox" name="student_ids" value="{{ s.id }}">
+            {{ s.name }}
+        </label>
+        {% endfor %}
+    </div>
+</div>
+            
+            <button type="submit" class="btn-primary btn-full">Enroll Student →</button>
+        </form>
+
+        <div class="assignment-list" style="margin-top:1.5rem;">
+            <h4 class="list-title">Current Enrollments</h4>
+            {% for e in enrollments %}
+            <div class="assign-row">
+                <span class="assign-teacher">{{ e.student_name }}</span>
+                <span class="assign-arrow">→</span>
+                <span class="assign-course">{{ e.course_name }}</span>
+            </div>
+            {% else %}
+            <p class="no-data-text">No enrollments yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}My Feedbacks — EduFeedback{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">My Feedback History</h1>
+        <p class="page-sub">All feedback you have submitted</p>
+    </div>
+    <div class="header-stats">
+        <div class="stat-pill">
+            <span class="stat-num">{{ feedbacks|length }}</span>
+            <span class="stat-label">Total</span>
+        </div>
+    </div>
+</div>
+
+{% if feedbacks %}
+<div class="feedback-history">
+    {% for fb in feedbacks %}
+    <div class="history-card">
+        <div class="history-header">
+            <div>
+                <h3 class="history-teacher">{{ fb.teacher_name }}</h3>
+                <span class="history-course">{{ fb.course_name }}</span>
+            </div>
+            <span class="history-date">{{ fb.submitted_at.strftime('%d %b %Y') }}</span>
+        </div>
+
+        <div class="rating-breakdown">
+            {% for r in fb.ratings %}
+            <div class="breakdown-row">
+                <span class="breakdown-cat">{{ r.category_name }}</span>
+                <div class="breakdown-bar-wrap">
+                    <div class="breakdown-bar" style="width: {{ (r.rating / 5 * 100)|int }}%"></div>
+                </div>
+                <span class="breakdown-val">{{ r.rating }}/5</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if fb.comment %}
+        <div class="history-comment">
+            <span class="comment-icon">"</span>
+            {{ fb.comment }}
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📝</div>
+    <h3>No feedbacks yet</h3>
+    <p>You haven't submitted any feedback. Go to your dashboard to get started.</p>
+    <a href="{{ url_for('student_dashboard') }}" class="btn-primary" style="margin-top:1rem;">Go to Dashboard</a>
+</div>
+{% endif %}
+{% endblock %}

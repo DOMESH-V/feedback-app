@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Give Feedback — EduFeedback{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <a href="{{ url_for('student_dashboard') }}" class="back-link">← Back to Dashboard</a>
+        <h1 class="page-title">Give Feedback</h1>
+        <p class="page-sub">
+            <strong>{{ teacher.name }}</strong> · {{ course.name }}
+        </p>
+    </div>
+</div>
+
+<div class="feedback-wrap">
+    <form method="POST" class="feedback-form" id="feedbackForm">
+        <div class="categories-grid">
+            {% for cat in categories %}
+            <div class="category-card" id="cat-{{ cat.id }}">
+                <div class="cat-header">
+                    <span class="cat-name">{{ cat.category_name }}</span>
+                    <span class="cat-score" id="score-{{ cat.id }}">—</span>
+                </div>
+                <div class="star-group" data-cat="{{ cat.id }}">
+                    {% for i in range(1, 6) %}
+                    <label class="star-label">
+                        <input type="radio" name="rating_{{ cat.id }}" value="{{ i }}" required>
+                        <span class="star">★</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <div class="cat-desc" id="desc-{{ cat.id }}">Click a star to rate</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="comment-section">
+            <label class="form-label">Overall Comment <span class="optional">(optional)</span></label>
+            <textarea name="comment" class="form-textarea"
+                      placeholder="Share your thoughts about this teacher..."></textarea>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ url_for('student_dashboard') }}" class="btn-secondary">Cancel</a>
+            <button type="submit" class="btn-primary" id="submitBtn" disabled>
+                Submit Feedback →
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const descriptions = ['Poor', 'Fair', 'Good', 'Very Good', 'Excellent'];
+const total = {{ categories|length }};
+const rated = new Set();
+
+document.querySelectorAll('.star-group').forEach(group => {
+    const catId = group.dataset.cat;
+    const stars = group.querySelectorAll('.star-label');
+    const inputs = group.querySelectorAll('input[type=radio]');
+
+    stars.forEach((label, idx) => {
+        label.addEventListener('mouseenter', () => highlightStars(stars, idx + 1));
+        label.addEventListener('mouseleave', () => {
+            const checked = group.querySelector('input:checked');
+            highlightStars(stars, checked ? parseInt(checked.value) : 0);
+        });
+    });
+
+    inputs.forEach((input, idx) => {
+        input.addEventListener('change', () => {
+            const val = idx + 1;
+            document.getElementById(`score-${catId}`).textContent = val + '/5';
+            document.getElementById(`desc-${catId}`).textContent = descriptions[idx];
+            document.getElementById(`cat-${catId}`).classList.add('rated');
+            rated.add(catId);
+            document.getElementById('submitBtn').disabled = rated.size < total;
+        });
+    });
+});
+
+function highlightStars(stars, count) {
+    stars.forEach((s, i) => s.querySelector('.star').classList.toggle('active', i < count));
+}
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard — EduFeedback{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">My Courses</h1>
+        <p class="page-sub">Submit feedback for your teachers below</p>
+    </div>
+    <div class="header-stats">
+        <div class="stat-pill">
+            <span class="stat-num">{{ courses|length }}</span>
+            <span class="stat-label">Enrolled</span>
+        </div>
+        <div class="stat-pill">
+            <span class="stat-num">{{ courses|selectattr('submitted')|list|length }}</span>
+            <span class="stat-label">Submitted</span>
+        </div>
+    </div>
+</div>
+
+{% if courses %}
+<div class="cards-grid">
+    {% for c in courses %}
+    <div class="course-card {% if c.submitted %}card-done{% endif %}">
+        <div class="course-card-top">
+            <div class="course-icon">{{ c.course_name[0] }}</div>
+            <div class="course-status">
+                {% if c.submitted %}
+                    <span class="badge badge-success">✓ Submitted</span>
+                {% else %}
+                    <span class="badge badge-pending">Pending</span>
+                {% endif %}
+            </div>
+        </div>
+        <h3 class="course-name">{{ c.course_name }}</h3>
+        <p class="course-teacher">
+            <span class="teacher-label">Instructor</span>
+            {{ c.teacher_name }}
+        </p>
+        {% if not c.submitted %}
+        <a href="{{ url_for('give_feedback', teacher_id=c.teacher_id, course_id=c.course_id) }}"
+           class="btn-primary btn-full" style="margin-top:auto;">
+            Give Feedback →
+        </a>
+        {% else %}
+        <div class="btn-done btn-full">Feedback Submitted ✓</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📚</div>
+    <h3>No courses yet</h3>
+    <p>You haven't been enrolled in any courses. Contact your admin.</p>
+</div>
+{% endif %}
+{% endblock %}

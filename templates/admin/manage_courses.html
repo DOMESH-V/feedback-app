@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Manage Courses — EduFeedback{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Manage Courses</h1>
+        <p class="page-sub">Create and remove courses</p>
+    </div>
+    <button class="btn-primary" onclick="toggleModal('addCourseModal')">+ Add Course</button>
+</div>
+
+<div class="table-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Course Name</th>
+                <th>Created By</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in courses %}
+            <tr>
+                <td class="td-num">{{ loop.index }}</td>
+                <td>
+                    <div class="course-row">
+                        <div class="course-icon-sm">{{ c.name[0] }}</div>
+                        {{ c.name }}
+                    </div>
+                </td>
+                <td class="td-muted">{{ c.creator_name or 'Admin' }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('delete_course', course_id=c.id) }}"
+                          onsubmit="return confirm('Delete {{ c.name }}?')">
+                        <button type="submit" class="btn-danger-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="td-empty">No courses yet. Create one!</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Add Course Modal -->
+<div class="modal-overlay" id="addCourseModal" onclick="closeModalOutside(event, 'addCourseModal')">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Add New Course</h3>
+            <button class="modal-close" onclick="toggleModal('addCourseModal')">×</button>
+        </div>
+        <form method="POST" class="modal-form">
+            <div class="form-group">
+                <label>Course Name</label>
+                <input type="text" name="name" placeholder="e.g. Data Structures" required>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="toggleModal('addCourseModal')">Cancel</button>
+                <button type="submit" class="btn-primary">Create Course</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function toggleModal(id) { document.getElementById(id).classList.toggle('active'); }
+function closeModalOutside(e, id) { if (e.target.id === id) toggleModal(id); }
+</script>
+{% endblock %}

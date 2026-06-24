@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Teacher Dashboard — EduFeedback{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">My Courses</h1>
+        <p class="page-sub">View student feedback for your courses</p>
+    </div>
+</div>
+
+{% if courses %}
+<div class="cards-grid">
+    {% for c in courses %}
+    <div class="course-card">
+        <div class="course-card-top">
+            <div class="course-icon">{{ c.name[0] }}</div>
+            <div class="avg-badge">
+                {% if c.avg_rating %}
+                    <span class="avg-score">{{ c.avg_rating }}</span>
+                    <span class="avg-label">/5</span>
+                {% else %}
+                    <span class="no-data">No data</span>
+                {% endif %}
+            </div>
+        </div>
+        <h3 class="course-name">{{ c.name }}</h3>
+        <p class="course-teacher">
+            <span class="teacher-label">Feedback received</span>
+            {{ c.feedback_count }} student{% if c.feedback_count != 1 %}s{% endif %}
+        </p>
+        <a href="{{ url_for('teacher_report', course_id=c.id) }}"
+           class="btn-primary btn-full" style="margin-top:auto;">
+            View Report →
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">🎓</div>
+    <h3>No courses assigned</h3>
+    <p>You haven't been assigned to any courses yet.</p>
+</div>
+{% endif %}
+{% endblock %}

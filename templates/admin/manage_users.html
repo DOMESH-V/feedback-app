@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Manage Users — EduFeedback{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Manage Users</h1>
+        <p class="page-sub">Add, view, and remove students & teachers</p>
+    </div>
+    <button class="btn-primary" onclick="toggleModal('addUserModal')">+ Add User</button>
+</div>
+
+<!-- Users Table -->
+<div class="table-card">
+    <div class="table-filters">
+        <input type="text" id="userSearch" placeholder="Search users..." class="search-input" oninput="filterTable()">
+        <select id="roleFilter" class="filter-select" onchange="filterTable()">
+            <option value="">All Roles</option>
+            <option value="student">Students</option>
+            <option value="teacher">Teachers</option>
+            <option value="admin">Admins</option>
+        </select>
+    </div>
+    <table class="data-table" id="usersTable">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Joined</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr data-role="{{ u.role }}">
+                <td class="td-num">{{ loop.index }}</td>
+                <td>
+                    <div class="user-row">
+                        <div class="user-avatar">{{ u.name[0] }}</div>
+                        {{ u.name }}
+                    </div>
+                </td>
+                <td class="td-muted">{{ u.email }}</td>
+                <td><span class="badge role-{{ u.role }}">{{ u.role }}</span></td>
+                <td class="td-muted">{{ u.created_at.strftime('%d %b %Y') }}</td>
+                <td>
+                    {% if u.role != 'admin' %}
+                    <form method="POST" action="{{ url_for('delete_user', user_id=u.id) }}"
+                          onsubmit="return confirm('Delete {{ u.name }}?')">
+                        <button type="submit" class="btn-danger-sm">Delete</button>
+                    </form>
+                    {% else %}
+                    <span class="td-muted">—</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Add User Modal -->
+<div class="modal-overlay" id="addUserModal" onclick="closeModalOutside(event, 'addUserModal')">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Add New User</h3>
+            <button class="modal-close" onclick="toggleModal('addUserModal')">×</button>
+        </div>
+        <form method="POST" class="modal-form">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" name="name" placeholder="John Doe" required>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" placeholder="john@school.com" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="••••••••" required>
+            </div>
+            <div class="form-group">
+                <label>Role</label>
+                <select name="role" required>
+                    <option value="student">Student</option>
+                    <option value="teacher">Teacher</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="toggleModal('addUserModal')">Cancel</button>
+                <button type="submit" class="btn-primary">Create User</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function filterTable() {
+    const search = document.getElementById('userSearch').value.toLowerCase();
+    const role = document.getElementById('roleFilter').value;
+    document.querySelectorAll('#usersTable tbody tr').forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const rowRole = row.dataset.role;
+        row.style.display = (text.includes(search) && (!role || rowRole === role)) ? '' : 'none';
+    });
+}
+function toggleModal(id) {
+    document.getElementById(id).classList.toggle('active');
+}
+function closeModalOutside(e, id) {
+    if (e.target.id === id) toggleModal(id);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const role = params.get('role');
+    if (role) {
+        document.getElementById('roleFilter').value = role;
+        filterTable();
+    }
+});
+
+
+</script>
+{% endblock %}
